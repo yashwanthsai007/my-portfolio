@@ -44,14 +44,37 @@ const Contact = () => {
   const y = useTransform(scrollYProgress, [0, 1], ['-8%', '16%']);
 
   const handleCopy = async (id, value) => {
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(value);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(value);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = value;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (copied) {
       setCopiedId(id);
       setTimeout(() => {
         setCopiedId((current) => (current === id ? null : current));
       }, 2000);
-    } catch {
-      // Clipboard API fallback ignored if blocked
     }
   };
 
