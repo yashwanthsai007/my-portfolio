@@ -1,379 +1,314 @@
-import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
-
-// Authentic Project Data based on your engineering portfolio
-const projectsData = [
-  {
-    title: "Notice Hub",
-    category: "Full-Stack Architecture",
-    description: "Consolidates university announcements and streamlines real-time student communication with high uptime.",
-    tags: ["React", "Node.js", "Express", "MongoDB"],
-    match: "99%",
-    episode: "S01 E01"
-  },
-  {
-    title: "Multi-Tenant SaaS Platform",
-    category: "Cloud & Distributed Systems",
-    description: "Containerized enterprise SaaS featuring strict database isolation and granular role-based access control.",
-    tags: ["Docker", "PostgreSQL", "Node.js", "Express"],
-    match: "98%",
-    episode: "S01 E02"
-  },
-  {
-    title: "Payment Gateway System",
-    category: "Fintech Architecture",
-    description: "Simulates complex transaction state management, webhook verification, and multi-method processing.",
-    tags: ["JavaScript", "PostgreSQL", "REST APIs", "Docker"],
-    match: "97%",
-    episode: "S01 E03"
-  },
-  {
-    title: "Productivity Suite Extension",
-    category: "Client-Side Engineering",
-    description: "Custom Chrome extension built with Chrome APIs and advanced JavaScript for task automation and management.",
-    tags: ["JavaScript", "Chrome APIs", "Tailwind CSS", "HTML5"],
-    match: "99%",
-    episode: "S01 E04"
-  },
-  {
-    title: "AI & ML Diagnostic Engine",
-    category: "Artificial Intelligence",
-    description: "Intelligent data processing pipeline leveraging machine learning models and NLP workflows.",
-    tags: ["Python", "Machine Learning", "NLP", "AWS"],
-    match: "96%",
-    episode: "S01 E05"
-  },
-  {
-    title: "Algorithmic Problem Solver",
-    category: "Competitive Programming",
-    description: "Optimized data structure solutions across LeetCode, CodeChef, and GeeksforGeeks platforms.",
-    tags: ["Data Structures", "Algorithms", "C++", "JavaScript"],
-    match: "99%",
-    episode: "S01 E06"
-  },
-  {
-    title: "Portfolio Cinematics v2.6",
-    category: "UI/UX & Animation",
-    description: "Award-winning dark studio interactive portfolio featuring GSAP physics and responsive layouts.",
-    tags: ["React", "GSAP", "Tailwind CSS", "Framer Motion"],
-    match: "100%",
-    episode: "S01 E07"
-  },
-  {
-    title: "Cloud CI/CD Pipeline",
-    category: "DevOps & Infrastructure",
-    description: "Automated deployment workflows using GitHub Actions and containerized Docker environments.",
-    tags: ["Docker", "GitHub Actions", "CI/CD", "Render"],
-    match: "98%",
-    episode: "S01 E08"
-  }
-];
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { PROJECTS_DATA } from '../data/projectsData';
 
 const Projects = () => {
-  const containerRef = useRef(null);
-  const folderBackRef = useRef(null);
-  const folderFrontRef = useRef(null);
-  const cardsRef = useRef([]);
-  const mobileCardsRef = useRef([]);
-  const mobileCarouselRef = useRef(null);
+  const trackRef = useRef(null);
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [activeVisualIdx, setActiveVisualIdx] = useState(0);
+
+  const openProjectModal = (project) => {
+    setSelectedProject(project);
+    setActiveVisualIdx(0);
+  };
+
+  const closeProjectModal = () => {
+    setSelectedProject(null);
+  };
 
   useEffect(() => {
-    let ctx = gsap.context(() => {
-      // Set initial origins (Centered in viewport)
-      gsap.set([folderBackRef.current, folderFrontRef.current], { 
-        xPercent: -50, 
-        yPercent: -50 
-      });
-      gsap.set(folderFrontRef.current, { transformOrigin: "bottom center" });
-      
-      const getGridPos = (index) => {
-        let row, col;
-        if (index < 3) { row = 0; col = index; }
-        else if (index === 3) { row = 1; col = 0; }
-        else if (index === 4) { row = 1; col = 2; }
-        else { row = 2; col = index - 5; }
-        return { row, col };
-      };
+    if (!selectedProject) return undefined;
 
-      cardsRef.current.forEach((card) => {
-        gsap.set(card, {
-          xPercent: -50,
-          yPercent: -50,
-          rotation: gsap.utils.random(-6, 6),
-          scale: 0.85,
-          x: 0,
-          y: 0,
-        });
-      });
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') closeProjectModal();
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
 
-      let mm = gsap.matchMedia();
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedProject]);
 
-      mm.add({
-        isDesktop: "(min-width: 768px)",
-        isMobile: "(max-width: 767px)"
-      }, (context) => {
-        let { isDesktop, isMobile } = context.conditions;
-
-        if (isDesktop) {
-          let floatTween;
-
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: containerRef.current,
-              start: "top 50%", 
-              end: "bottom 50%",
-              toggleActions: "play reverse play reverse",
-              onEnter: () => { if (floatTween) floatTween.kill(); },
-              onEnterBack: () => { if (floatTween) floatTween.kill(); },
-              onLeave: () => { if (floatTween) floatTween.kill(); },
-              onLeaveBack: () => { if (floatTween) floatTween.kill(); }
-            },
-            onComplete: () => {
-              floatTween = gsap.to(cardsRef.current, {
-                y: "+=12",
-                rotation: "+=1",
-                duration: 3.5,
-                yoyo: true,
-                repeat: -1,
-                ease: "sine.inOut",
-                stagger: { amount: 1.5, from: "random" }
-              });
-            }
-          });
-
-          // 1. Folder opens with smooth rotation
-          tl.to(folderFrontRef.current, {
-            rotationX: -130,
-            duration: 1.2,
-            ease: "power3.inOut"
-          });
-
-          // 2. Cards rise up collectively
-          tl.to(cardsRef.current, {
-            y: -140,
-            scale: 0.9,
-            zIndex: 70,
-            duration: 0.6,
-            stagger: 0.04,
-            ease: "back.out(1.2)"
-          }, "-=0.6");
-
-          // 3. Cards magically spread out into an ultra-clean blockbuster grid layout
-          tl.to(cardsRef.current, {
-            x: (i) => {
-              const w = Math.max(...cardsRef.current.map(c => c?.offsetWidth || 0)) || 360;
-              const gap = 40;
-              const { col } = getGridPos(i);
-              return (col - 1) * (w + gap);
-            },
-            y: (i) => {
-              const h = Math.max(...cardsRef.current.map(c => c?.offsetHeight || 0)) || 240;
-              const gap = 40;
-              const { row } = getGridPos(i);
-              return (row - 1) * (h + gap);
-            },
-            rotation: () => gsap.utils.random(-3, 3),
-            scale: 1,
-            duration: 1.4,
-            stagger: { amount: 0.4, from: "center" },
-            ease: "expo.out"
-          }, "-=0.2");
-        }
-
-        if (isMobile) {
-          const cardW = window.innerWidth * 0.8;
-          const gap = 20;
-          
-          mobileCardsRef.current.forEach((card, i) => {
-            gsap.set(card, {
-              x: -(i * (cardW + gap)), 
-              y: 0,
-              scale: 0.4,
-              opacity: 0,
-              rotation: gsap.utils.random(-15, 15)
-            });
-          });
-
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: containerRef.current,
-              start: "top 60%",
-            }
-          });
-
-          tl.to(folderFrontRef.current, {
-            rotationX: -130,
-            duration: 0.8,
-            ease: "power3.inOut"
-          });
-
-          tl.to(mobileCardsRef.current, {
-            y: -100,
-            opacity: 1,
-            scale: 0.85,
-            duration: 0.6,
-            stagger: 0.05,
-            ease: "back.out(1.2)"
-          }, "-=0.4");
-
-          tl.to(mobileCardsRef.current, {
-            x: 0,
-            y: 0,
-            rotation: 0,
-            scale: (i) => i === 0 ? 1 : 0.92,
-            opacity: (i) => i === 0 ? 1 : 0.5,
-            duration: 0.8,
-            stagger: 0.08,
-            ease: "expo.out",
-            onComplete: () => {
-              if (mobileCarouselRef.current) {
-                mobileCarouselRef.current.style.overflowX = 'auto';
-                mobileCarouselRef.current.style.pointerEvents = 'auto';
-              }
-            }
-          }, "-=0.2");
-        }
-      });
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, []);
+  const scrollRow = (direction) => {
+    const container = trackRef.current;
+    if (!container) return;
+    const distance = Math.max(container.clientWidth * 0.72, 340);
+    container.scrollBy({
+      left: direction === 'next' ? distance : -distance,
+      behavior: 'smooth',
+    });
+  };
 
   return (
-    <section id="projects" ref={containerRef} className="bg-[#0b0b0b] min-h-[100svh] md:min-h-[170vh] relative font-sans overflow-x-clip text-white w-full flex items-center justify-center py-24 md:py-40 select-none">
-      
-      {/* Background Netflix Cinematic Title Watermark */}
-      <div className="absolute top-10 left-0 w-full flex items-start justify-center pointer-events-none z-0">
-        <h1 className="text-[14vw] sm:text-[17vw] md:text-[20vw] font-black text-white/[0.03] tracking-tighter leading-none whitespace-nowrap uppercase">
-          ORIGINALS
-        </h1>
-      </div>
+    <section
+      id="projects"
+      className="relative w-full bg-[#080808] text-white py-24 sm:py-28 px-5 sm:px-8 md:px-12 border-t border-slate-900 overflow-hidden"
+    >
+      <div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full blur-[180px] pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(37,99,235,0.12), transparent 70%)' }}
+      />
 
-      {/* Ambient Crimson Glow behind folder */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[55vw] h-[55vw] bg-red-600/15 rounded-full blur-[160px] pointer-events-none z-0" />
-
-      {/* Main Perspective Container */}
-      <div className="mt-12 relative w-full max-w-7xl h-full flex items-center justify-center perspective-[2000px] z-10">
-        
-        {/* Origin Container */}
-        <div className="relative w-0 h-0 transform-style-3d">
-          
-          {/* Folder Back */}
-          <div 
-            ref={folderBackRef}
-            className="absolute w-[85vw] md:w-[32vw] max-w-[380px] aspect-video bg-[#141414] rounded-[24px] border border-red-600/40 shadow-[0_20px_50px_rgba(229,9,20,0.25)] flex items-center justify-center"
-            style={{ zIndex: 5 }}
-          >
-            <div className="absolute -top-6 left-6 w-32 h-8 bg-[#1f1f1f] rounded-t-xl border-t border-red-600/30" />
-            <div className="relative z-10 text-red-600 font-mono font-black text-2xl tracking-widest uppercase opacity-60">
-              ARCHIVE_SLOTS
+      <div className="relative z-10 max-w-7xl mx-auto space-y-10">
+        {/* Header + Prev/Next Scroll Controls */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0C1017] border border-blue-500/35 text-[11px] font-mono uppercase tracking-widest text-slate-200">
+              <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse" />
+              <span className="text-sky-400 font-bold">04 // ACADEMIC PROJECTS</span>
+              <span className="text-slate-600">|</span>
+              <span>FEATURED BUILDS</span>
             </div>
+            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white">
+              Engineering{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-blue-400 to-blue-600">
+                Projects &amp; Research.
+              </span>
+            </h2>
           </div>
 
-          {/* Desktop Project Cards */}
-          {projectsData.map((project, i) => (
-            <div 
-              key={i}
-              ref={el => cardsRef.current[i] = el}
-              className="hidden md:block absolute w-[80vw] md:w-[33vw] max-w-[380px] aspect-[16/10] will-change-transform"
-              style={{ zIndex: 10 + i }}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => scrollRow('prev')}
+              aria-label="Scroll projects left"
+              className="px-4 py-2.5 rounded-xl bg-[#0D1016] hover:bg-blue-600 border border-slate-800 hover:border-blue-500 text-slate-200 hover:text-white text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <div className="w-full h-full rounded-[24px] overflow-hidden border border-white/15 bg-[#141414]/95 backdrop-blur-2xl shadow-[0_25px_50px_rgba(0,0,0,0.9)] transition-all duration-500 group hover:scale-[1.04] hover:border-red-600 hover:shadow-[0_35px_80px_rgba(229,9,20,0.35)] hover:-translate-y-2 cursor-pointer relative z-10 p-7 flex flex-col justify-between">
-                
-                {/* Top Card Header */}
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-red-500 bg-red-600/10 px-2.5 py-1 rounded border border-red-600/20">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>Prev</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollRow('next')}
+              aria-label="Scroll projects right"
+              className="px-4 py-2.5 rounded-xl bg-[#0D1016] hover:bg-blue-600 border border-slate-800 hover:border-blue-500 text-slate-200 hover:text-white text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>Next</span>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* Netflix-Style Horizontal Scrolling Project Row */}
+        <div
+          ref={trackRef}
+          className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 hide-scrollbar scroll-smooth"
+        >
+          {PROJECTS_DATA.map((project) => (
+            <article
+              key={project.id}
+              onClick={() => openProjectModal(project)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  openProjectModal(project);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              className="snap-start shrink-0 w-[88vw] sm:w-[500px] lg:w-[580px] rounded-3xl overflow-hidden bg-[#0D1016] border border-slate-800/90 hover:border-sky-400/60 shadow-[0_24px_60px_rgba(0,0,0,0.85)] transition-all duration-300 group cursor-pointer flex flex-col justify-between"
+            >
+              {/* Visual Banner */}
+              <div className="relative h-60 sm:h-72 overflow-hidden bg-[#05070B]">
+                <img
+                  src={project.coverImage}
+                  alt={project.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0D1016] via-[#0D1016]/30 to-transparent" />
+
+                <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                  <span className="px-3 py-1 rounded-full bg-blue-600/90 text-white font-mono text-[10px] font-bold uppercase tracking-widest shadow-lg">
                     {project.episode}
                   </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-red-400 font-bold">{project.match} Match</span>
-                    <span className="text-[10px] font-mono border border-white/30 px-1 text-white/70">HD</span>
-                  </div>
+                  <span className="px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-slate-700 text-[10px] font-mono text-sky-300">
+                    {project.visuals.length} Engineering Visuals
+                  </span>
                 </div>
+              </div>
 
-                {/* Middle Title & Description */}
-                <div className="space-y-2 my-auto">
-                  <div className="text-[11px] font-mono uppercase tracking-widest text-white/40">
+              {/* Card Body */}
+              <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-5">
+                <div className="space-y-2.5">
+                  <p className="text-[11px] font-mono uppercase tracking-widest text-sky-400 font-semibold">
                     {project.category}
-                  </div>
-                  <h3 className="text-2xl font-black text-white tracking-tight group-hover:text-red-500 transition-colors duration-300">
+                  </p>
+                  <h3 className="text-xl sm:text-2xl font-black text-white leading-snug group-hover:text-sky-300 transition-colors">
                     {project.title}
                   </h3>
-                  <p className="text-xs text-white/70 font-light leading-relaxed line-clamp-2">
+                  <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed">
                     {project.description}
                   </p>
                 </div>
 
-                {/* Bottom Tech Tags */}
-                <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/10">
-                  {project.tags.map((tag, tIdx) => (
-                    <span key={tIdx} className="text-[10px] font-mono text-white/70 bg-white/5 px-2 py-0.5 rounded group-hover:border-red-600/30 transition-colors">
-                      {tag}
-                    </span>
-                  ))}
+                <div className="space-y-4 pt-4 border-t border-slate-800/80">
+                  <div className="flex flex-wrap gap-1.5">
+                    {project.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-[11px] font-mono text-slate-300 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs font-mono text-sky-400 font-semibold">
+                    <span>Open Full Technical Breakdown</span>
+                    <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
+                  </div>
                 </div>
-
-                {/* Red Glowing Corner Accent */}
-                <div className="absolute bottom-4 right-4 w-2 h-2 rounded-full bg-red-600 group-hover:shadow-[0_0_15px_#E50914] transition-all" />
               </div>
-            </div>
+            </article>
           ))}
-
-          {/* Folder Front Flap */}
-          <div 
-            ref={folderFrontRef}
-            className="absolute w-[85vw] md:w-[32vw] max-w-[380px] aspect-video pointer-events-none will-change-transform"
-            style={{ zIndex: 60 }}
-          >
-            <div className="absolute bottom-0 w-full h-[85%] bg-[#1c1c1c] rounded-b-[24px] rounded-t-md shadow-[0_-5px_20px_rgba(0,0,0,0.8)] flex flex-col justify-end p-6 border-t border-red-600/40">
-              <div className="w-20 h-1.5 bg-white/20 rounded-full mx-auto mb-2" />
-            </div>
-          </div>
-
         </div>
       </div>
 
-      {/* Mobile Swipeable Carousel */}
-      <div 
-        ref={mobileCarouselRef}
-        className="md:hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-screen h-auto py-12 flex items-center gap-6 px-[12.5vw] pointer-events-none z-[100] snap-x snap-mandatory overflow-x-hidden hide-scrollbar"
-      >
-        <style>{`
-          .hide-scrollbar::-webkit-scrollbar { display: none; }
-          .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        `}</style>
-        {projectsData.map((project, i) => (
-          <div 
-            key={`mob-${i}`}
-            ref={el => mobileCardsRef.current[i] = el}
-            className="shrink-0 w-[78vw] aspect-[16/11] snap-center will-change-transform relative z-10"
+      {/* Full Project Detail Modal */}
+      <AnimatePresence>
+        {selectedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedProject.title}
+            className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+            onClick={closeProjectModal}
           >
-            <div className="w-full h-full rounded-[24px] overflow-hidden border border-white/15 bg-[#141414] p-6 flex flex-col justify-between shadow-[0_20px_40px_rgba(0,0,0,0.9)]">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold tracking-widest text-red-500 bg-red-600/10 px-2 py-0.5 rounded">
-                  {project.episode}
-                </span>
-                <span className="text-xs font-mono text-red-400 font-bold">{project.match} Match</span>
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.97 }}
+              transition={{ duration: 0.25 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0B0E14] border border-slate-800 shadow-[0_30px_90px_rgba(0,0,0,0.95)] p-5 sm:p-8 space-y-7 text-slate-100"
+            >
+              {/* Modal Top Bar */}
+              <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-5">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="px-2.5 py-1 rounded bg-blue-600 text-white font-mono text-[10px] font-bold uppercase tracking-widest">
+                      {selectedProject.episode}
+                    </span>
+                    <span className="text-xs font-mono uppercase tracking-wider text-sky-400">
+                      {selectedProject.category}
+                    </span>
+                  </div>
+                  <h3 className="text-xl sm:text-3xl font-black text-white leading-tight">
+                    {selectedProject.title}
+                  </h3>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={closeProjectModal}
+                  aria-label="Close project details"
+                  className="shrink-0 p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
               </div>
-              <div className="space-y-2">
-                <h3 className="text-xl font-black text-white">{project.title}</h3>
-                <p className="text-xs text-white/70 font-light line-clamp-2">{project.description}</p>
+
+              {/* Project Visuals Gallery Switcher */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h4 className="text-xs font-mono uppercase tracking-widest text-sky-400 font-bold">
+                    Project Visuals
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedProject.visuals.map((visual, idx) => (
+                      <button
+                        key={visual.id}
+                        type="button"
+                        onClick={() => setActiveVisualIdx(idx)}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer ${
+                          activeVisualIdx === idx
+                            ? 'bg-blue-600 text-white font-bold shadow-[0_0_16px_rgba(37,99,235,0.45)]'
+                            : 'bg-slate-900 text-slate-300 border border-slate-800 hover:border-sky-400/40'
+                        }`}
+                      >
+                        {visual.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl overflow-hidden bg-[#05070B] border border-slate-800">
+                  <img
+                    src={selectedProject.visuals[activeVisualIdx]?.image}
+                    alt={selectedProject.visuals[activeVisualIdx]?.label}
+                    className="w-full max-h-[420px] object-cover"
+                  />
+                  <div className="px-4 py-3 bg-[#090C12] border-t border-slate-800 flex items-center justify-between gap-4">
+                    <p className="text-xs text-slate-300">
+                      {selectedProject.visuals[activeVisualIdx]?.caption}
+                    </p>
+                    <span className="shrink-0 text-[11px] font-mono text-sky-400">
+                      {activeVisualIdx + 1} / {selectedProject.visuals.length}
+                    </span>
+                  </div>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-1 pt-2 border-t border-white/10">
-                {project.tags.slice(0, 3).map((tag, tIdx) => (
-                  <span key={tIdx} className="text-[10px] font-mono text-white/60 bg-white/5 px-2 py-0.5 rounded">
-                    {tag}
-                  </span>
+
+              {/* Technical Sections */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {selectedProject.sections.map((section) => (
+                  <div
+                    key={section.heading}
+                    className="p-5 rounded-2xl bg-[#10141D] border border-slate-800/90 space-y-3"
+                  >
+                    <h4 className="text-xs font-mono uppercase tracking-widest text-sky-400 font-bold">
+                      {section.heading}
+                    </h4>
+                    {section.content && (
+                      <p className="text-sm text-slate-300 font-light leading-relaxed">
+                        {section.content}
+                      </p>
+                    )}
+                    {section.bullets && (
+                      <ul className="space-y-2 text-sm text-slate-300 font-light">
+                        {section.bullets.map((bullet) => (
+                          <li key={bullet} className="flex items-start gap-2.5">
+                            <span className="text-sky-400 font-bold mt-0.5">&rsaquo;</span>
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                 ))}
               </div>
-            </div>
-          </div>
-        ))}
-      </div>
 
+              {/* Technologies Used */}
+              <div className="p-5 rounded-2xl bg-[#10141D] border border-slate-800/90 space-y-3">
+                <h4 className="text-xs font-mono uppercase tracking-widest text-sky-400 font-bold">
+                  Technologies Used
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {selectedProject.technologies.map((tech) => (
+                    <span
+                      key={tech}
+                      className="px-3 py-1.5 rounded-lg bg-blue-600/10 border border-blue-500/30 text-xs font-mono text-sky-200"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };

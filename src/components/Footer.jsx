@@ -1,72 +1,87 @@
-import React from 'react';
+import { CONTACT, NAV_LINKS, PROFILE } from '../data/portfolioData';
 
-const Footer = () => {
+const Footer = ({ onOpenResume }) => {
   return (
-    <footer className="bg-[#050505] text-white py-16 px-6 md:px-12 border-t border-white/10 select-none relative z-10">
-      <div className="max-w-7xl mx-auto flex flex-col space-y-12">
-        
-        {/* Top Section: Brand & Quick Links */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 pb-12 border-b border-white/10">
+    <footer className="bg-[#050505] text-white py-14 px-5 sm:px-8 md:px-12 border-t border-slate-900 relative z-10 no-print">
+      <div className="max-w-7xl mx-auto flex flex-col space-y-10">
+        {/* Top Row: Brand & Navigation */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-10 border-b border-slate-800/80">
           <div className="space-y-2">
-            <div className="text-2xl font-black text-red-600 tracking-tighter flex items-center gap-2 drop-shadow-[0_2px_15px_rgba(220,38,38,0.9)]">
-              SUSHMITA<span className="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
+            <div className="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2.5 text-white">
+              <span className="w-7 h-7 rounded-md bg-gradient-to-br from-blue-600 to-sky-400 text-white font-mono text-[11px] font-bold flex items-center justify-center">
+                {PROFILE.initials}
+              </span>
+              <span>
+                SAI <span className="text-sky-400">YASWANTH</span>
+              </span>
             </div>
-            <p className="text-xs font-mono text-white/50 tracking-widest uppercase">
-              // NETFLIX DEVELOPER SERIES &bull; SEASON 2026
+            <p className="text-xs font-mono text-slate-400 tracking-wider uppercase">
+              {PROFILE.subtitle}
             </p>
           </div>
 
-          {/* Quick Navigation Links */}
-          <nav className="flex flex-wrap gap-6 md:gap-8 text-xs font-mono uppercase tracking-widest text-white/70">
-            <a href="#home" className="hover:text-red-500 transition-colors">Home</a>
-            <a href="#about" className="hover:text-red-500 transition-colors">About</a>
-            <a href="#expertise" className="hover:text-red-500 transition-colors">Expertise</a>
-            <a href="#skills" className="hover:text-red-500 transition-colors">Skills</a>
-            <a href="#projects" className="hover:text-red-500 transition-colors">Projects</a>
-            <a href="#contact" className="hover:text-red-500 transition-colors">Contact</a>
+          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-5 sm:gap-7 text-xs font-mono uppercase tracking-widest text-slate-300">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="hover:text-sky-400 transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+            <button
+              type="button"
+              onClick={onOpenResume}
+              className="text-sky-400 hover:text-sky-300 transition-colors uppercase cursor-pointer"
+            >
+              Resume
+            </button>
           </nav>
         </div>
 
-        {/* Middle Section: Socials & External Profiles */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 text-xs font-mono text-white/60">
-          <div className="flex items-center gap-6">
-            <a 
-              href="https://github.com" 
-              target="_blank" 
+        {/* Middle Row: Verified Contact & Locations */}
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 text-xs font-mono text-slate-400">
+          <div className="flex flex-wrap items-center gap-5">
+            <a
+              href={CONTACT.gmailComposeUrl}
+              target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-red-500 transition-colors uppercase tracking-wider"
+              className="hover:text-sky-400 transition-colors"
             >
-              GitHub //
+              {CONTACT.email}
             </a>
-            <a 
-              href="https://linkedin.com" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="hover:text-red-500 transition-colors uppercase tracking-wider"
-            >
-              LinkedIn //
+            <a href={CONTACT.phoneHref} className="hover:text-sky-400 transition-colors">
+              {CONTACT.phone}
             </a>
-            <a 
-              href="https://leetcode.com" 
-              target="_blank" 
+            <a
+              href={CONTACT.linkedin}
+              target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-red-500 transition-colors uppercase tracking-wider"
+              className="hover:text-sky-400 transition-colors uppercase tracking-wider"
             >
-              LeetCode //
+              LinkedIn &rarr;
+            </a>
+            <a
+              href={CONTACT.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-sky-400 transition-colors uppercase tracking-wider"
+            >
+              GitHub &rarr;
             </a>
           </div>
 
-          <div className="text-white/40 tracking-widest uppercase">
-            LOCATION: ANDHRA PRADESH, IN
+          <div className="text-slate-500 uppercase tracking-wider">
+            Home: {PROFILE.homeLocation} &bull; MBU, Tirupati
           </div>
         </div>
 
-        {/* Bottom Copyright & Cinematic Tagline */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4 pt-6 border-t border-white/5 text-[11px] font-mono text-white/40 uppercase tracking-widest">
-          <p>&copy; {new Date().getFullYear()} Dasari Venkata Ratna Sri Sushmita. All Rights Reserved.</p>
-          <p className="text-red-500/80">STREAMING WORLDWIDE &bull; BUILT WITH REACT & GSAP</p>
+        {/* Bottom Copyright */}
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-6 border-t border-slate-900 text-[11px] font-mono text-slate-500 uppercase tracking-widest">
+          <p>&copy; {new Date().getFullYear()} {PROFILE.name}. All Rights Reserved.</p>
+          <p className="text-sky-400/80">Mechanical Engineering Portfolio &bull; Batch of {PROFILE.expectedGraduation}</p>
         </div>
-
       </div>
     </footer>
   );

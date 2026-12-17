@@ -1,37 +1,126 @@
 @import "tailwindcss";
 
 @theme {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Bebas Neue', 'Impact', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
   --animate-float: float 6s ease-in-out infinite;
+  --animate-spin-slow: spinSlow 45s linear infinite;
+  --animate-spin-reverse: spinReverse 60s linear infinite;
 
   @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-20px); }
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-16px);
+    }
+  }
+
+  @keyframes spinSlow {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes spinReverse {
+    from {
+      transform: rotate(360deg);
+    }
+    to {
+      transform: rotate(0deg);
+    }
   }
 }
 
 html {
   scroll-behavior: smooth;
+  background-color: #050505;
+  color: #f8fafc;
 }
 
 body {
   margin: 0;
   padding: 0;
-  background-color: #000;
-  color: #fff;
+  background-color: #050505;
+  color: #f8fafc;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
 }
 
-[data-aos="drop-bounce"] {
-  opacity: 0;
-}
-[data-aos="drop-bounce"].aos-animate {
-  animation: dropBounce 1.2s cubic-bezier(0.28, 0.84, 0.42, 1) forwards;
+/* Custom cursor enabled strictly on fine desktop pointers (>= 1024px) */
+@media (pointer: fine) and (min-width: 1024px) {
+  .desktop-custom-cursor,
+  .desktop-custom-cursor a,
+  .desktop-custom-cursor button {
+    cursor: none;
+  }
+
+  .desktop-custom-cursor input,
+  .desktop-custom-cursor textarea,
+  .desktop-custom-cursor select,
+  .desktop-custom-cursor label {
+    cursor: auto;
+  }
 }
 
-@keyframes dropBounce {
-  0% { transform: translateY(-300px); opacity: 0; }
-  50% { transform: translateY(0); opacity: 1; }
-  65% { transform: translateY(-40px); opacity: 1; }
-  80% { transform: translateY(0); opacity: 1; }
-  90% { transform: translateY(-15px); opacity: 1; }
-  100% { transform: translateY(0); opacity: 1; }
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle engineering blueprint grid background */
+.bg-engineering-grid {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Clean Print Stylesheet for Resume Preview Modal */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #printable-resume-sheet,
+  #printable-resume-sheet * {
+    visibility: visible !important;
+  }
+
+  #printable-resume-sheet {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
 }
